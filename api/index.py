@@ -2,7 +2,7 @@ from flask import Flask, render_template, request
 import json
 import re
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='templates'
 
 def validate_card(data, filename="Файл"):
     errors = []
