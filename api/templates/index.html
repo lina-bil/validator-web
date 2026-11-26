@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Валидатор JSON-карточек</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary: #4a5568;
+            --error-bg: #fff5f5;
+            --error-border: #fc8181;
+            --error-text: #c53030;
+            --warn-bg: #fffff0;
+            --warn-border: #f6e05e;
+            --warn-text: #b7791f;
+            --success-bg: #f0fff4;
+            --success-border: #68d391;
+            --success-text: #276749;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .upload-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .upload-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 16px;
+            padding: 40px 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .upload-card:hover {
+            border-color: #4facfe;
+            background: #f8fbff;
+        }
+
+        .upload-card input[type="file"] {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        #file-name {
+            margin-top: 15px;
+            font-weight: 700;
+            color: #4facfe;
+            word-break: break-all;
+        }
+
+        button[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+            margin-bottom: 30px;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .result-card.error { border-top: 4px solid var(--error-border); }
+        .result-card.error h3 { color: var(--error-text); }
+        
+        .result-card.warning { border-top: 4px solid var(--warn-border); }
+        .result-card.warning h3 { color: var(--warn-text); }
+        
+        .result-card.success { border-top: 4px solid var(--success-border); }
+        .result-card.success h3 { color: var(--success-text); }
+
+        .list-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .error .list-item { background: var(--error-bg); color: var(--error-text); }
+        .warning .list-item { background: var(--warn-bg); color: var(--warn-text); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Валидатор JSON-карточек</h1>
+            <p>Мгновенная проверка структуры и механик по системному промту</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            <div class="upload-wrapper">
+                <label class="upload-card">
+                    <input type="file" name="json_file" accept=".json" required onchange="document.getElementById('file-name').textContent = 'Выбран файл: ' + this.files[0].name">
+                    <div class="upload-icon">📂</div>
+                    <div class="upload-text">Перетащите файл сюда или нажмите для выбора</div>
+                    <div class="upload-subtext">Поддерживается только формат .json</div>
+                    <div id="file-name"></div>
+                </label>
+            </div>
+            
+            <button type="submit">Проверить карточку</button>
+        </form>
+
+        {% if errors is not none %}
+            {% if not errors and not warnings %}
+                <div class="result-card success">
+                    <h3>✅ Идеально!</h3>
+                    <div class="list-item">Ошибок и предупреждений не найдено. Карточка выглядит валидной.</div>
+                </div>
+            {% else %}
+                {% if errors %}
+                    <div class="result-card error">
+                        <h3>🚨 Критические ошибки ({{ errors|length }})</h3>
+                        {% for line in errors %}
+                            <div class="list-item">{{ line }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                {% if warnings %}
+                    <div class="result-card warning">
+                        <h3>⚠️ Предупреждения ({{ warnings|length }})</h3>
+                        {% for line in warnings %}
+                            <div class="list-item">{{ line }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
